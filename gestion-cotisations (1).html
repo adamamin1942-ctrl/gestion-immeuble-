@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestion des Cotisations de l'Immeuble</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2435;
+    --border: #2a3050;
+    --accent: #4f8ef7;
+    --accent2: #38d9a9;
+    --danger: #ff5c7a;
+    --warning: #ffb347;
+    --text: #e8ecf5;
+    --text-muted: #6b7899;
+    --green: #2ecc88;
+    --red: #e84c6a;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0f1117 0%, #1a2040 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+  }
+  .header-inner {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    gap: 16px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    line-height: 1.2;
+    color: var(--text);
+  }
+  .logo-text span { color: var(--accent); }
+  .header-controls {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .search-box {
+    display: flex; align-items: center;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    gap: 8px;
+  }
+  .search-box input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-family: inherit; font-size: 13px;
+    width: 130px;
+  }
+  .search-box input::placeholder { color: var(--text-muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 8px; border: none;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #3a7de8; transform: translateY(-1px); }
+  .btn-success { background: var(--accent2); color: #0f1117; }
+  .btn-success:hover { background: #2bc99a; transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent; color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: var(--danger); color: #fff; }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  /* MONTH SELECTOR */
+  .month-selector {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .month-selector label {
+    font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .month-tabs {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .month-tab {
+    padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text-muted);
+    cursor: pointer; font-size: 12px; font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .month-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .month-tab.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* DASHBOARD */
+  .dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .stat-card.blue::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .stat-card.green::before { background: linear-gradient(90deg, var(--green), var(--accent2)); }
+  .stat-card.red::before { background: linear-gradient(90deg, var(--red), var(--warning)); }
+  .stat-card.gold::before { background: linear-gradient(90deg, var(--warning), #ff8c42); }
+  .stat-card.purple::before { background: linear-gradient(90deg, #a855f7, var(--accent)); }
+  .stat-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 8px;
+  }
+  .stat-value {
+    font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800;
+    line-height: 1;
+  }
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--red); }
+  .stat-value.blue { color: var(--accent); }
+  .stat-value.gold { color: var(--warning); }
+  .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    width: 100%; height: 6px;
+    background: var(--surface2); border-radius: 3px; margin-top: 10px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.5s ease;
+  }
+
+  /* FLOOR SECTIONS */
+  .floor-section {
+    margin-bottom: 16px;
+  }
+  .floor-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .floor-header:hover { border-color: var(--accent); }
+  .floor-badge {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 11px; padding: 3px 10px; border-radius: 20px;
+  }
+  .floor-title {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px;
+  }
+  .floor-stats {
+    margin-left: auto;
+    display: flex; gap: 12px; align-items: center;
+  }
+  .floor-stat { font-size: 12px; color: var(--text-muted); }
+  .floor-stat strong { color: var(--text); }
+  .chevron {
+    font-size: 12px; color: var(--text-muted);
+    transition: transform 0.2s;
+  }
+  .floor-section.collapsed .chevron { transform: rotate(-90deg); }
+  .floor-section.collapsed .floor-body { display: none; }
+
+  /* TABLE */
+  .floor-body {
+    border: 1px solid var(--border); border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    overflow-x: auto;
+  }
+  table {
+    width: 100%; border-collapse: collapse;
+    min-width: 900px;
+  }
+  thead th {
+    background: rgba(79,142,247,0.08);
+    padding: 10px 12px;
+    text-align: center;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  thead th:first-child, thead th:nth-child(2), thead th:nth-child(3) {
+    text-align: left; position: sticky; background: var(--surface);
+  }
+  thead th:first-child { left: 0; min-width: 60px; z-index: 2; }
+  thead th:nth-child(2) { left: 60px; min-width: 140px; z-index: 2; }
+  thead th:nth-child(3) { left: 200px; min-width: 90px; z-index: 2; }
+
+  tbody tr { border-bottom: 1px solid rgba(42,48,80,0.5); transition: background 0.15s; }
+  tbody tr:hover { background: rgba(79,142,247,0.04); }
+  tbody tr:last-child { border-bottom: none; }
+
+  td {
+    padding: 10px 12px;
+    vertical-align: middle;
+    text-align: center;
+  }
+  td:first-child, td:nth-child(2), td:nth-child(3) {
+    text-align: left; position: sticky; background: var(--surface);
+  }
+  td:first-child { left: 0; z-index: 1; }
+  td:nth-child(2) { left: 60px; z-index: 1; }
+  td:nth-child(3) { left: 200px; z-index: 1; }
+  tbody tr:hover td:first-child,
+  tbody tr:hover td:nth-child(2),
+  tbody tr:hover td:nth-child(3) {
+    background: #181c27;
+  }
+
+  .apt-num {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px;
+    color: var(--accent);
+    background: rgba(79,142,247,0.1);
+    width: 32px; height: 32px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+  }
+  .name-input {
+    background: var(--surface2); border: 1px solid transparent;
+    border-radius: 6px; padding: 4px 8px;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px;
+    width: 120px; transition: border 0.2s;
+  }
+  .name-input:focus { outline: none; border-color: var(--accent); }
+  .name-input::placeholder { color: var(--text-muted); }
+
+  .amount-input {
+    background: var(--surface2); border: 1px solid transparent;
+    border-radius: 6px; padding: 4px 8px;
+    color: var(--accent2); font-family: 'Syne', sans-serif; font-size: 13px;
+    font-weight: 600; width: 75px; text-align: center; transition: border 0.2s;
+  }
+  .amount-input:focus { outline: none; border-color: var(--accent2); }
+
+  /* MONTH CELL */
+  .month-cell {
+    display: flex; flex-direction: column; gap: 4px;
+    align-items: center;
+    padding: 4px 0;
+  }
+  .pay-toggle {
+    width: 28px; height: 28px; border-radius: 8px; border: 1.5px solid;
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center;
+    justify-content: center; font-size: 14px;
+  }
+  .pay-toggle.paid {
+    background: rgba(46,204,136,0.15); border-color: var(--green); color: var(--green);
+  }
+  .pay-toggle.unpaid {
+    background: rgba(232,76,106,0.1); border-color: var(--red); color: var(--red);
+  }
+  .pay-toggle:hover { transform: scale(1.1); }
+
+  .date-input {
+    font-size: 10px; padding: 2px 4px; border-radius: 4px;
+    border: 1px solid transparent; background: transparent;
+    color: var(--text-muted); width: 88px; text-align: center;
+    font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.2s;
+  }
+  .date-input:focus { outline: none; border-color: var(--border); background: var(--surface2); }
+  .date-input.has-date { color: var(--green); }
+
+  .paid-amount {
+    font-size: 10px; color: var(--text-muted); white-space: nowrap;
+  }
+  .paid-amount.paid { color: var(--green); }
+
+  /* ROW HIGHLIGHT */
+  tr.row-paid { background: rgba(46,204,136,0.02); }
+  tr.row-highlighted { outline: 2px solid var(--accent); outline-offset: -2px; }
+  tr.row-hidden { display: none; }
+
+  /* TOTALS ROW */
+  .totals-row td {
+    background: rgba(79,142,247,0.07) !important;
+    font-weight: 600; font-size: 12px;
+    color: var(--text-muted);
+    border-top: 2px solid var(--border);
+    padding: 8px 12px;
+  }
+  .totals-row .total-label {
+    font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  .totals-row .collected { color: var(--green); }
+  .totals-row .uncollected { color: var(--red); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    z-index: 1000; align-items: center; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px; width: 360px; max-width: 95vw;
+    box-shadow: var(--shadow);
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal h3 {
+    font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .modal-row {
+    margin-bottom: 14px;
+  }
+  .modal-row label {
+    display: block; font-size: 12px; color: var(--text-muted);
+    margin-bottom: 5px; font-weight: 500;
+  }
+  .modal-row input {
+    width: 100%; padding: 8px 12px; border-radius: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px;
+  }
+  .modal-row input:focus { outline: none; border-color: var(--accent); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .modal-actions .btn { flex: 1; justify-content: center; }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 24px;
+    color: var(--text-muted); font-size: 12px; border-top: 1px solid var(--border);
+    margin-top: 32px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 18px;
+    font-size: 13px; z-index: 9999; box-shadow: var(--shadow);
+    transform: translateX(120%); transition: transform 0.3s ease;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { transform: translateX(0); }
+  .toast.success { border-color: var(--green); }
+  .toast.error { border-color: var(--red); }
+
+  /* GLOBAL MONTH VIEW */
+  .month-view-table { display: none; }
+  .month-view-table.active { display: block; }
+
+  /* ALL MONTHS GLOBAL TABLE */
+  .all-table-wrap { overflow-x: auto; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .main { padding: 12px; }
+    .header-inner { height: auto; padding: 10px 0; flex-wrap: wrap; }
+    .logo-text { font-size: 13px; }
+    .dashboard { grid-template-columns: repeat(2, 1fr); }
+    .month-tab { font-size: 11px; padding: 4px 8px; }
+    table { min-width: 700px; }
+  }
+
+  /* VIEW TOGGLE */
+  .view-tabs {
+    display: flex; gap: 6px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px; padding: 4px;
+  }
+  .view-tab {
+    padding: 5px 12px; border-radius: 6px; cursor: pointer;
+    font-size: 12px; font-weight: 500; transition: all 0.2s;
+    color: var(--text-muted); border: none; background: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .view-tab.active { background: var(--accent); color: #fff; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700;
+    margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🏢</div>
+      <div class="logo-text">Gestion des <span>Cotisations</span><br>de l'Immeuble</div>
+    </div>
+    <div class="header-controls">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="number" id="searchInput" placeholder="Nº appartement…" min="1" max="13"
+          oninput="searchApartment(this.value)">
+      </div>
+      <div class="view-tabs">
+        <button class="view-tab active" onclick="setView('all')">Tous les mois</button>
+        <button class="view-tab" onclick="setView('month')">Par mois</button>
+      </div>
+      <button class="btn btn-success" onclick="exportExcel()">⬇ Excel</button>
+      <button class="btn btn-outline" onclick="exportPDF()">📄 PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- MONTH SELECTOR (shown in month view) -->
+  <div class="month-selector" id="monthSelectorBar" style="display:none">
+    <label>Mois :</label>
+    <div class="month-tabs" id="monthTabs"></div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="dashboard" id="dashboard">
+    <div class="stat-card green">
+      <div class="stat-label">Appartements payés</div>
+      <div class="stat-value green" id="statPaid">0</div>
+      <div class="stat-sub" id="statPaidSub">ce mois affiché</div>
+      <div class="progress-bar"><div class="progress-fill" id="progPaid" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Appartements impayés</div>
+      <div class="stat-value red" id="statUnpaid">13</div>
+      <div class="stat-sub" id="statUnpaidSub">ce mois affiché</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">Total encaissé</div>
+      <div class="stat-value gold" id="statCollected">0 DA</div>
+      <div class="stat-sub" id="statCollectedSub">somme perçue</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Reste à percevoir</div>
+      <div class="stat-value red" id="statPending">0 DA</div>
+      <div class="stat-sub">montant dû</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Taux de collecte</div>
+      <div class="stat-value blue" id="statRate">0%</div>
+      <div class="stat-sub">taux global</div>
+      <div class="progress-bar"><div class="progress-fill" id="progRate" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- TABLE CONTAINER -->
+  <div id="tableContainer"></div>
+
+</div>
+
+<footer>
+  Gestion des Cotisations de l'Immeuble &nbsp;|&nbsp; Données sauvegardées localement &nbsp;|&nbsp;
+  <span id="lastSaved">—</span>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal">
+    <h3 id="modalTitle">Enregistrer un paiement</h3>
+    <div class="modal-row">
+      <label>Date de paiement</label>
+      <input type="date" id="modalDate">
+    </div>
+    <div class="modal-row">
+      <label>Montant payé (DA)</label>
+      <input type="number" id="modalAmount" min="0" step="100">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="confirmPayment()">✔ Confirmer</button>
+      <button class="btn btn-outline" onclick="closeModal()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toastIcon">✔</span>
+  <span id="toastMsg">Sauvegardé</span>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const MONTHS = [
+  {key:'2026-06', label:'Juin 2026'},
+  {key:'2026-07', label:'Juil. 2026'},
+  {key:'2026-08', label:'Août 2026'},
+  {key:'2026-09', label:'Sept. 2026'},
+  {key:'2026-10', label:'Oct. 2026'},
+  {key:'2026-11', label:'Nov. 2026'},
+  {key:'2026-12', label:'Déc. 2026'},
+  {key:'2027-01', label:'Janv. 2027'},
+  {key:'2027-02', label:'Févr. 2027'},
+  {key:'2027-03', label:'Mars 2027'},
+  {key:'2027-04', label:'Avr. 2027'},
+  {key:'2027-05', label:'Mai 2027'},
+  {key:'2027-06', label:'Juin 2027'},
+];
+
+const FLOORS = [
+  { label: 'Rez-de-chaussée', apts: [1] },
+  { label: '1er Étage',        apts: [2,3,4] },
+  { label: '2ème Étage',       apts: [5,6,7] },
+  { label: '3ème Étage',       apts: [8,9,10] },
+  { label: '4ème Étage',       apts: [11,12,13] },
+];
+
+let state = {}; // loaded from localStorage
+let currentView = 'all'; // 'all' | 'month'
+let currentMonth = MONTHS[0].key;
+let modalCtx = null; // {apt, month}
+
+function defaultState() {
+  const s = { apartments: {} };
+  for (let i = 1; i <= 13; i++) {
+    s.apartments[i] = {
+      name: '',
+      amount: 2000,
+      payments: {}
+    };
+    MONTHS.forEach(m => {
+      s.apartments[i].payments[m.key] = { paid: false, date: '', paidAmount: 0 };
+    });
+  }
+  return s;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('immeuble_cotisations_v2');
+    if (raw) {
+      state = JSON.parse(raw);
+      // Ensure all months exist for all apts
+      for (let i = 1; i <= 13; i++) {
+        if (!state.apartments[i]) state.apartments[i] = { name:'', amount:2000, payments:{} };
+        MONTHS.forEach(m => {
+          if (!state.apartments[i].payments[m.key]) {
+            state.apartments[i].payments[m.key] = { paid:false, date:'', paidAmount:0 };
+          }
+        });
+      }
+    } else {
+      state = defaultState();
+    }
+  } catch(e) { state = defaultState(); }
+}
+
+function saveState() {
+  localStorage.setItem('immeuble_cotisations_v2', JSON.stringify(state));
+  const now = new Date();
+  document.getElementById('lastSaved').textContent =
+    'Dernière sauvegarde : ' + now.toLocaleTimeString('fr-FR');
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render() {
+  buildMonthTabs();
+  renderTable();
+  updateDashboard();
+}
+
+function buildMonthTabs() {
+  const tabs = document.getElementById('monthTabs');
+  tabs.innerHTML = '';
+  MONTHS.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'month-tab' + (m.key === currentMonth ? ' active' : '');
+    btn.textContent = m.label;
+    btn.onclick = () => { currentMonth = m.key; buildMonthTabs(); renderTable(); updateDashboard(); };
+    tabs.appendChild(btn);
+  });
+}
+
+function setView(v) {
+  currentView = v;
+  document.querySelectorAll('.view-tab').forEach((el,i) => {
+    el.classList.toggle('active', (i===0 && v==='all') || (i===1 && v==='month'));
+  });
+  document.getElementById('monthSelectorBar').style.display = v === 'month' ? 'flex' : 'none';
+  renderTable();
+  updateDashboard();
+}
+
+function renderTable() {
+  const container = document.getElementById('tableContainer');
+  container.innerHTML = '';
+
+  if (currentView === 'all') {
+    renderAllMonthsView(container);
+  } else {
+    renderMonthView(container);
+  }
+}
+
+function renderAllMonthsView(container) {
+  FLOORS.forEach(floor => {
+    const section = document.createElement('div');
+    section.className = 'floor-section';
+    section.id = 'floor_' + floor.apts[0];
+
+    // Count paid for this floor across all months
+    let totalPaid = 0, totalCells = floor.apts.length * MONTHS.length;
+    floor.apts.forEach(apt => {
+      MONTHS.forEach(m => { if (state.apartments[apt].payments[m.key].paid) totalPaid++; });
+    });
+
+    section.innerHTML = `
+      <div class="floor-header" onclick="toggleFloor(this)">
+        <span class="floor-badge">Étage</span>
+        <span class="floor-title">${floor.label}</span>
+        <span class="floor-stats">
+          <span class="floor-stat"><strong>${floor.apts.length}</strong> appts</span>
+          <span class="floor-stat"><strong style="color:var(--green)">${totalPaid}</strong>/${totalCells} payés</span>
+        </span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="floor-body">
+        <div class="all-table-wrap">
+          ${buildAllMonthsTable(floor.apts)}
+        </div>
+      </div>
+    `;
+    container.appendChild(section);
+  });
+}
+
+function buildAllMonthsTable(apts) {
+  let html = `<table><thead><tr>
+    <th>N°</th><th>Locataire</th><th>Cotisation</th>`;
+  MONTHS.forEach(m => { html += `<th>${m.label}</th>`; });
+  html += `</tr></thead><tbody>`;
+
+  apts.forEach(aptNum => {
+    const apt = state.apartments[aptNum];
+    const totalPaidAmt = MONTHS.reduce((s,m) => s + (apt.payments[m.key].paid ? (apt.payments[m.key].paidAmount || apt.amount) : 0), 0);
+    const paidCount = MONTHS.filter(m => apt.payments[m.key].paid).length;
+
+    html += `<tr id="row_${aptNum}" class="${paidCount===MONTHS.length?'row-paid':''}">
+      <td><span class="apt-num">${aptNum}</span></td>
+      <td><input class="name-input" type="text" value="${escapeHtml(apt.name)}"
+        placeholder="Nom…" onchange="updateName(${aptNum},this.value)"></td>
+      <td><input class="amount-input" type="number" value="${apt.amount}" min="0" step="100"
+        onchange="updateAmount(${aptNum},this.value)"> DA</td>`;
+
+    MONTHS.forEach(m => {
+      const p = apt.payments[m.key];
+      html += `<td>
+        <div class="month-cell">
+          <button class="pay-toggle ${p.paid?'paid':'unpaid'}" title="${p.paid?'Payé - cliquer pour annuler':'Non payé - cliquer pour enregistrer'}"
+            onclick="togglePayment(${aptNum},'${m.key}')">
+            ${p.paid ? '✔' : '✗'}
+          </button>
+          <input type="date" class="date-input ${p.date?'has-date':''}" value="${p.date}"
+            title="Date de paiement"
+            onchange="updateDate(${aptNum},'${m.key}',this.value)">
+          <span class="paid-amount ${p.paid?'paid':''}">${p.paid ? formatAmt(p.paidAmount||apt.amount) : '—'}</span>
+        </div>
+      </td>`;
+    });
+
+    html += `</tr>`;
+  });
+
+  // Totals row
+  html += `<tr class="totals-row">
+    <td colspan="3" class="total-label">Totaux par mois</td>`;
+  MONTHS.forEach(m => {
+    let collected = 0, uncollected = 0;
+    apts.forEach(aptNum => {
+      const apt = state.apartments[aptNum];
+      const p = apt.payments[m.key];
+      if (p.paid) collected += (p.paidAmount || apt.amount);
+      else uncollected += apt.amount;
+    });
+    html += `<td style="font-size:11px">
+      <span class="collected">+${formatAmt(collected)}</span><br>
+      <span class="uncollected">-${formatAmt(uncollected)}</span>
+    </td>`;
+  });
+  html += `</tr></tbody></table>`;
+  return html;
+}
+
+function renderMonthView(container) {
+  const monthLabel = MONTHS.find(m => m.key === currentMonth)?.label || '';
+
+  const title = document.createElement('div');
+  title.className = 'section-title';
+  title.textContent = monthLabel;
+  container.appendChild(title);
+
+  FLOORS.forEach(floor => {
+    const section = document.createElement('div');
+    section.className = 'floor-section';
+
+    let paidCount = 0;
+    floor.apts.forEach(apt => { if (state.apartments[apt].payments[currentMonth].paid) paidCount++; });
+
+    section.innerHTML = `
+      <div class="floor-header" onclick="toggleFloor(this)">
+        <span class="floor-badge">Étage</span>
+        <span class="floor-title">${floor.label}</span>
+        <span class="floor-stats">
+          <span class="floor-stat"><strong style="color:var(--green)">${paidCount}</strong>/${floor.apts.length} payés</span>
+        </span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="floor-body">
+        <div class="all-table-wrap">
+          ${buildMonthTable(floor.apts)}
+        </div>
+      </div>
+    `;
+    container.appendChild(section);
+  });
+}
+
+function buildMonthTable(apts) {
+  let html = `<table><thead><tr>
+    <th>N°</th><th>Locataire</th><th>Cotisation</th>
+    <th>Payé</th><th>Date de paiement</th><th>Montant payé</th>
+    </tr></thead><tbody>`;
+
+  apts.forEach(aptNum => {
+    const apt = state.apartments[aptNum];
+    const p = apt.payments[currentMonth];
+    html += `<tr id="row_${aptNum}">
+      <td><span class="apt-num">${aptNum}</span></td>
+      <td><input class="name-input" type="text" value="${escapeHtml(apt.name)}"
+        placeholder="Nom…" onchange="updateName(${aptNum},this.value)"></td>
+      <td><input class="amount-input" type="number" value="${apt.amount}" min="0" step="100"
+        onchange="updateAmount(${aptNum},this.value)"> DA</td>
+      <td>
+        <button class="pay-toggle ${p.paid?'paid':'unpaid'}"
+          onclick="togglePayment(${aptNum},'${currentMonth}')">
+          ${p.paid ? '✔' : '✗'}
+        </button>
+      </td>
+      <td>
+        <input type="date" class="date-input ${p.date?'has-date':''}" value="${p.date}"
+          onchange="updateDate(${aptNum},'${currentMonth}',this.value)">
+      </td>
+      <td>
+        <span class="paid-amount ${p.paid?'paid':''}" style="font-size:13px">
+          ${p.paid ? formatAmt(p.paidAmount||apt.amount) : '—'}
+        </span>
+      </td>
+    </tr>`;
+  });
+
+  // totals
+  let collected = 0, uncollected = 0;
+  apts.forEach(aptNum => {
+    const apt = state.apartments[aptNum];
+    const p = apt.payments[currentMonth];
+    if (p.paid) collected += (p.paidAmount || apt.amount);
+    else uncollected += apt.amount;
+  });
+  html += `<tr class="totals-row">
+    <td colspan="3" class="total-label">Totaux</td>
+    <td></td>
+    <td class="collected">+${formatAmt(collected)}</td>
+    <td class="uncollected">-${formatAmt(uncollected)}</td>
+  </tr></tbody></table>`;
+  return html;
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function updateDashboard() {
+  // For month view: stats for currentMonth; for all view: global stats
+  let paidApts = 0, unpaidApts = 0, collected = 0, pending = 0;
+
+  if (currentView === 'month') {
+    for (let i = 1; i <= 13; i++) {
+      const apt = state.apartments[i];
+      const p = apt.payments[currentMonth];
+      if (p.paid) { paidApts++; collected += (p.paidAmount || apt.amount); }
+      else { unpaidApts++; pending += apt.amount; }
+    }
+    document.getElementById('statPaidSub').textContent = MONTHS.find(m=>m.key===currentMonth)?.label||'';
+    document.getElementById('statUnpaidSub').textContent = MONTHS.find(m=>m.key===currentMonth)?.label||'';
+    document.getElementById('statCollectedSub').textContent = 'ce mois';
+  } else {
+    // Global: all months
+    for (let i = 1; i <= 13; i++) {
+      const apt = state.apartments[i];
+      MONTHS.forEach(m => {
+        const p = apt.payments[m.key];
+        if (p.paid) { collected += (p.paidAmount || apt.amount); }
+        else { pending += apt.amount; }
+      });
+    }
+    // For "paid apts" in all view, use current first month
+    for (let i = 1; i <= 13; i++) {
+      if (state.apartments[i].payments[MONTHS[0].key].paid) paidApts++;
+      else unpaidApts++;
+    }
+    document.getElementById('statPaidSub').textContent = 'Juin 2026';
+    document.getElementById('statUnpaidSub').textContent = 'Juin 2026';
+    document.getElementById('statCollectedSub').textContent = 'tous les mois';
+  }
+
+  const total = collected + pending;
+  const rate = total > 0 ? Math.round(collected / total * 100) : 0;
+
+  document.getElementById('statPaid').textContent = paidApts;
+  document.getElementById('statUnpaid').textContent = unpaidApts;
+  document.getElementById('statCollected').textContent = formatAmt(collected);
+  document.getElementById('statPending').textContent = formatAmt(pending);
+  document.getElementById('statRate').textContent = rate + '%';
+  document.getElementById('progPaid').style.width = Math.round(paidApts/13*100) + '%';
+  document.getElementById('progRate').style.width = rate + '%';
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+function togglePayment(aptNum, monthKey) {
+  const p = state.apartments[aptNum].payments[monthKey];
+  if (!p.paid) {
+    // Open modal
+    modalCtx = { apt: aptNum, month: monthKey };
+    document.getElementById('modalTitle').textContent =
+      `Appt ${aptNum} — ${MONTHS.find(m=>m.key===monthKey)?.label}`;
+    document.getElementById('modalDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('modalAmount').value = state.apartments[aptNum].amount;
+    document.getElementById('payModal').classList.add('show');
+  } else {
+    p.paid = false; p.date = ''; p.paidAmount = 0;
+    saveState(); renderTable(); updateDashboard();
+    showToast('Paiement annulé', 'error');
+  }
+}
+
+function confirmPayment() {
+  if (!modalCtx) return;
+  const { apt, month } = modalCtx;
+  const p = state.apartments[apt].payments[month];
+  p.paid = true;
+  p.date = document.getElementById('modalDate').value;
+  p.paidAmount = parseFloat(document.getElementById('modalAmount').value) || state.apartments[apt].amount;
+  saveState(); closeModal(); renderTable(); updateDashboard();
+  showToast(`Appt ${apt} — paiement enregistré ✔`, 'success');
+}
+
+function closeModal() {
+  document.getElementById('payModal').classList.remove('show');
+  modalCtx = null;
+}
+
+function updateName(aptNum, val) {
+  state.apartments[aptNum].name = val;
+  saveState();
+}
+
+function updateAmount(aptNum, val) {
+  state.apartments[aptNum].amount = parseFloat(val) || 0;
+  saveState(); updateDashboard();
+}
+
+function updateDate(aptNum, monthKey, val) {
+  state.apartments[aptNum].payments[monthKey].date = val;
+  saveState();
+}
+
+function toggleFloor(headerEl) {
+  headerEl.parentElement.classList.toggle('collapsed');
+}
+
+// ============================================================
+// SEARCH
+// ============================================================
+function searchApartment(val) {
+  val = parseInt(val);
+  for (let i = 1; i <= 13; i++) {
+    const rows = document.querySelectorAll(`#row_${i}`);
+    rows.forEach(row => {
+      row.classList.remove('row-highlighted', 'row-hidden');
+      if (!isNaN(val) && val > 0) {
+        if (i === val) {
+          row.classList.add('row-highlighted');
+          row.scrollIntoView({ behavior:'smooth', block:'center' });
+        }
+      }
+    });
+  }
+}
+
+// ============================================================
+// EXPORT EXCEL
+// ============================================================
+function exportExcel() {
+  let csv = 'N°,Locataire,Cotisation/mois';
+  MONTHS.forEach(m => { csv += `,${m.label} - Payé,${m.label} - Date,${m.label} - Montant`; });
+  csv += '\n';
+
+  for (let i = 1; i <= 13; i++) {
+    const apt = state.apartments[i];
+    let row = `${i},"${apt.name}",${apt.amount}`;
+    MONTHS.forEach(m => {
+      const p = apt.payments[m.key];
+      row += `,${p.paid?'Oui':'Non'},${p.date||''},${p.paid?(p.paidAmount||apt.amount):''}`;
+    });
+    csv += row + '\n';
+  }
+
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'cotisations_immeuble.csv';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('Export Excel téléchargé', 'success');
+}
+
+// ============================================================
+// EXPORT PDF (print)
+// ============================================================
+function exportPDF() {
+  const win = window.open('','_blank');
+  let html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8">
+  <title>Cotisations Immeuble</title>
+  <style>
+    body{font-family:Arial,sans-serif;font-size:10px;color:#111;margin:20px}
+    h1{font-size:16px;margin-bottom:16px}
+    table{border-collapse:collapse;width:100%;margin-bottom:20px}
+    th,td{border:1px solid #ccc;padding:4px 6px;text-align:center;white-space:nowrap}
+    th{background:#e8edf8;font-weight:700}
+    .paid{background:#d4f7e7;color:#1a7a4a;font-weight:700}
+    .unpaid{background:#fde8ec;color:#c0392b}
+    h2{font-size:12px;margin:12px 0 6px;background:#f0f4ff;padding:6px;border-radius:4px}
+    .totals{background:#f0f4ff;font-weight:700}
+    @media print{body{margin:0}}
+  </style></head><body>
+  <h1>🏢 Gestion des Cotisations de l'Immeuble</h1>
+  <p style="color:#666;margin-bottom:16px">Exporté le ${new Date().toLocaleDateString('fr-FR')}</p>`;
+
+  FLOORS.forEach(floor => {
+    html += `<h2>${floor.label}</h2>
+    <table><thead><tr><th>N°</th><th>Locataire</th><th>Cotisation</th>`;
+    MONTHS.forEach(m => html += `<th>${m.label}</th>`);
+    html += `</tr></thead><tbody>`;
+
+    floor.apts.forEach(aptNum => {
+      const apt = state.apartments[aptNum];
+      html += `<tr><td><b>${aptNum}</b></td><td>${escapeHtml(apt.name)||'—'}</td><td>${apt.amount} DA</td>`;
+      MONTHS.forEach(m => {
+        const p = apt.payments[m.key];
+        if (p.paid) html += `<td class="paid">✔<br>${formatAmt(p.paidAmount||apt.amount)}<br>${p.date||''}</td>`;
+        else html += `<td class="unpaid">✗</td>`;
+      });
+      html += `</tr>`;
+    });
+
+    // totals
+    html += `<tr class="totals"><td colspan="3">Totaux</td>`;
+    MONTHS.forEach(m => {
+      let c=0,u=0;
+      floor.apts.forEach(an => {
+        const apt=state.apartments[an], p=apt.payments[m.key];
+        if(p.paid) c+=(p.paidAmount||apt.amount); else u+=apt.amount;
+      });
+      html += `<td>+${formatAmt(c)}<br>-${formatAmt(u)}</td>`;
+    });
+    html += `</tr></tbody></table>`;
+  });
+
+  html += `</body></html>`;
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  setTimeout(() => { win.print(); }, 500);
+  showToast('Ouverture aperçu impression', 'success');
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function formatAmt(v) {
+  return new Intl.NumberFormat('fr-DZ').format(v) + ' DA';
+}
+function escapeHtml(str) {
+  return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIcon').textContent = type==='success' ? '✔' : '✗';
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// Close modal on overlay click
+document.getElementById('payModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ============================================================
+// INIT
+// ============================================================
+loadState();
+render();
+</script>
+</body>
+</html>
